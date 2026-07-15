@@ -10,3 +10,4 @@ if (-not $env:SAFEREMIX_BACKEND) {
 }
 
 & .\.venv\Scripts\python.exe app.py @args
+exit $LASTEXITCODE

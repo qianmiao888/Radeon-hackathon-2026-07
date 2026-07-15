@@ -7,4 +7,6 @@ if (-not (Test-Path ".venv\Scripts\python.exe")) {
 }
 $env:SAFEREMIX_BACKEND = "cpu"
 & .\.venv\Scripts\python.exe -m pytest
+if ($LASTEXITCODE -ne 0) { throw "pytest failed." }
 & .\.venv\Scripts\python.exe scripts\smoke_test.py
+if ($LASTEXITCODE -ne 0) { throw "The CPU smoke test failed." }
