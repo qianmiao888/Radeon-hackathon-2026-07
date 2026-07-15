@@ -6,157 +6,143 @@ Track 1: Multimodal Content Creation Tool Development
 
 ## Current Status
 
-The final project direction has not yet been selected.
+SafeRemix Studio has been selected as the project direction.
 
-This document defines the decision framework and the minimum information that must be completed before implementation begins.
+**CPU Placeholder Mode — AMD Radeon / ROCm validation pending.**
+
+The pre-GPU implementation provides a deterministic, end-to-end development workflow. AMD Radeon execution, ROCm compatibility, performance, and output quality remain unvalidated until the official development resource becomes available.
 
 ## 1. Target User
 
-Describe one clearly defined primary user group.
+The primary users are people who want to publish real-life photographs while reducing the exposure of bystanders and sensitive visual information.
 
-Avoid vague descriptions such as “all creators” or “everyone.”
-
-Questions to answer:
-
-- Who performs the creative task?
-- In what situation do they perform it?
-- What skills, time, hardware, or budget limitations do they have?
-- Why are current tools insufficient?
+They may have limited editing time, limited image-editing skills, privacy concerns about uploading source photographs, or no budget for specialist retouching. Existing mosaic tools visibly damage the photograph, while online generative services require users to upload sensitive source material.
 
 ## 2. Core Problem
 
-Describe one concrete content-creation problem.
+Users need a repeatable way to review potentially sensitive regions, apply a natural or artistic privacy-aware edit, verify the result, and export publication-ready aspect ratios.
 
-The problem should:
+The project is designed around one demonstrable workflow:
 
-- occur repeatedly;
-- produce a visible output;
-- be understandable within a short demonstration;
-- benefit from local GPU inference;
-- be feasible within the hackathon period.
+`Upload → Detect → Confirm Mask → Edit → Verify → Reframe → Export`
+
+The project aims to reduce the risk of exposing identifiable or sensitive visual information. It does not promise legal anonymization or absolute anonymity.
 
 ## 3. Input
 
-Define exactly what the user provides.
+The user provides:
 
-Possible input types include:
+- one JPG, JPEG, PNG, or WEBP image;
+- an optional black-and-white manual mask, where white means edit and black means preserve;
+- a processing mode;
+- mask expansion and feathering settings;
+- requested output formats;
+- an optional deterministic seed.
 
-- text;
-- image;
-- multiple images;
-- short video;
-- mask;
-- style reference;
-- configuration parameters.
-
-Do not include unnecessary inputs.
+The application corrects EXIF orientation, validates content, rejects unsafe or invalid inputs, and safely resizes oversized images. Uploaded originals are not permanently stored by default.
 
 ## 4. Processing Workflow
 
-Describe the complete input-processing-output workflow.
+The complete workflow is:
 
-The workflow should include:
+1. validate the image format, dimensions, pixel count, and decodability;
+2. correct EXIF orientation and safely resize if required;
+3. detect candidate faces with OpenCV Haar Cascade on CPU;
+4. create an automatic mask and merge an optional user-provided mask;
+5. expand and feather the combined mask;
+6. edit through the backend interface;
+7. run deterministic quality and privacy-risk checks;
+8. reframe without stretching into required aspect ratios;
+9. create a comparison sheet, structured report, and downloadable ZIP;
+10. return friendly errors while retaining technical details in development logs.
 
-1. input validation;
-2. preprocessing;
-3. local AI inference;
-4. deterministic post-processing;
-5. quality checking;
-6. result export;
-7. error handling.
-
-At least one key inference process must run locally on an AMD Radeon GPU using ROCm.
+The current backend uses deterministic CPU image processing. A future backend will replace the edit step with local masked image editing on an AMD Radeon GPU through ROCm.
 
 ## 5. Output
 
-Define what the user receives after completing the workflow.
+The user receives:
 
-The result should be directly usable rather than only a model preview.
+- an edited full-resolution image;
+- original-ratio, 1:1, 4:5, and 9:16 PNG outputs;
+- a comparison sheet showing input, mask preview, and edited result;
+- a structured risk and quality report;
+- a downloadable ZIP containing all required assets and limitations.
 
-Possible outputs include:
-
-- generated images;
-- edited images;
-- enhanced images;
-- short video clips;
-- batch content packages;
-- platform-specific assets;
-- comparison sheets;
-- downloadable result archives.
+The outputs are development artifacts suitable for review and workflow testing, not proof of legal anonymization.
 
 ## 6. AMD Radeon GPU and ROCm Role
 
-Specify:
+The planned key AMD inference stage is local masked image editing, inpainting, or image-to-image generation using an open-source model. The specific model and framework will be selected only after compatibility tests, with Diffusers and ComfyUI retained as candidates.
 
-- which model or inference stage runs on the AMD Radeon GPU;
-- which framework is used;
-- why local GPU execution matters;
-- how ROCm compatibility will be validated;
-- what evidence will be shown in the demonstration video.
+Local GPU execution matters because source photographs can remain under user control while a generative edit replaces sensitive areas with visually coherent content. Validation will record the actual GPU, operating system, ROCm version, framework version, device visibility, latency, memory use, stability, and output examples.
 
-The final implementation must not rely on a closed online API for its core functionality.
+The demonstration will show visible environment evidence and actual local execution only after it has been measured. No AMD Radeon or ROCm execution is claimed in the current stage, and the core functionality will not use a closed online API.
 
 ## 7. Minimum Viable Product
 
-Define the smallest complete version that can be demonstrated from beginning to end.
+The pre-GPU MVP includes:
 
-The MVP must include:
+- a single-image upload with clear validation;
+- CPU face detection and automatic mask generation;
+- a reliable uploaded manual-mask path;
+- combined mask expansion and feathering;
+- Natural Remove and Artistic Replacement CPU placeholder modes;
+- a replaceable backend interface and an explicit ROCm stub;
+- structured quality and privacy-risk checks;
+- four non-distorted output ratios;
+- a comparison sheet and downloadable ZIP;
+- friendly error handling;
+- automated tests and reproducible startup instructions.
 
-- a clear input;
-- a visible processing workflow;
-- at least one local GPU inference step;
-- a stable output;
-- error handling;
-- downloadable results;
-- reproducible startup instructions.
+The GPU-stage MVP will replace the edit backend with one validated local AMD Radeon / ROCm inference path while preserving the surrounding workflow.
 
 ## 8. Stretch Features
 
-List optional features that may improve the score but are not required for the first complete version.
+Optional features that must not block the MVP include:
 
-Stretch features must not block the MVP.
+- a compatible in-browser mask drawing editor;
+- stronger local detection after the core ROCm path is stable;
+- batch processing with explicit resource limits;
+- additional deterministic artistic treatments;
+- richer comparison and evidence views.
 
 ## 9. Explicit Non-Goals
 
-List features that will deliberately not be built.
+The project will not build:
 
-Examples:
-
-- account systems;
-- payment systems;
-- social communities;
-- model training from scratch;
-- unnecessary agents;
-- unrelated content modalities;
-- features that cannot be demonstrated reliably.
+- account, payment, community, or cloud-storage systems;
+- model training or LoRA training;
+- autonomous agents;
+- digital humans or text-to-video features;
+- a closed-online-API dependency for core functionality;
+- claims of guaranteed detection, legal anonymization, or absolute privacy;
+- unrelated content modalities or features that cannot be demonstrated reliably.
 
 ## 10. Direction Selection Criteria
 
-Every candidate project direction must be evaluated using the following criteria:
+The selected direction was evaluated using the existing decision framework:
 
-| Criterion | Weight |
-|---|---:|
-| Complete input-processing-output workflow | 25 |
-| Practical user value | 20 |
-| Innovation and memorability | 15 |
-| Visual demonstration quality | 15 |
-| AMD Radeon and ROCm feasibility | 15 |
-| Completion probability within the hackathon | 10 |
+| Criterion | Weight | SafeRemix rationale |
+|---|---:|---|
+| Complete input-processing-output workflow | 25 | A visible seven-stage workflow ends in usable assets and a report. |
+| Practical user value | 20 | It addresses a recurring privacy-aware publishing task. |
+| Innovation and memorability | 15 | It replaces visible censorship with reviewed natural or artistic recreation. |
+| Visual demonstration quality | 15 | Input, mask, edit, comparison, and reframed outputs are directly visible. |
+| AMD Radeon and ROCm feasibility | 15 | The edit boundary is isolated for a future local masked-generation backend. |
+| Completion probability within the hackathon | 10 | Deterministic CPU components de-risk the workflow before GPU access. |
 
-A direction should not be selected only because it is related to a previous project or existing personal interest.
+The direction was selected for fit with the competition workflow and constraints, not because of a previous project or personal interest.
 
 ## 11. Open Decisions
 
-Record unresolved decisions here.
+The following decisions remain open until AMD Radeon cloud access is available:
 
-Initial unresolved decisions:
+- the final open-source masked-editing model;
+- Diffusers or ComfyUI as the validated inference framework;
+- the actual Radeon GPU model and available VRAM;
+- the ROCm, operating system, and framework versions;
+- acceptable measured latency and memory limits;
+- whether a stronger detector is feasible without destabilizing the MVP;
+- the final GPU-backed output examples and evidence capture.
 
-- final project direction;
-- primary user;
-- core creation task;
-- local inference model;
-- ComfyUI or Diffusers backend;
-- expected Radeon GPU model and VRAM;
-- ROCm environment availability;
-- team composition;
-- final project name.
+The kill criterion is to switch the generative editing design if a stable ROCm-compatible masked image editing workflow cannot be demonstrated within the first 24 hours after Radeon Cloud access becomes available.
