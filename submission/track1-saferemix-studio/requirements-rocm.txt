@@ -1,0 +1,4 @@
+# AMD Radeon / ROCm validation is pending.
+# Do not install this file during the CPU placeholder stage.
+# Record the actual cloud image, ROCm version, Python version, framework version,
+# and compatible open-source model before adding pinned runtime dependencies here.
