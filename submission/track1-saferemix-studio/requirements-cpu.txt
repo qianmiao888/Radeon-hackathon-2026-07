@@ -1,6 +1,2 @@
-gradio==5.23.3
-numpy==2.2.4
-opencv-python-headless==4.11.0.86
-pillow==11.1.0
+-r requirements-common.txt
 pytest==8.3.3
-requests==2.32.3

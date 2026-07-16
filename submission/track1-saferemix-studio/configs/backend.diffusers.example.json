@@ -1,0 +1,18 @@
+{
+  "backend": "diffusers",
+  "model_id": "<replace-with-compatible-open-inpainting-model-id>",
+  "model_path": null,
+  "revision": null,
+  "variant": null,
+  "dtype": "float32",
+  "device": "auto",
+  "local_files_only": true,
+  "enable_attention_slicing": true,
+  "enable_vae_slicing": true,
+  "enable_cpu_offload": false,
+  "safety_checker_enabled": true,
+  "default_steps": 20,
+  "default_guidance_scale": 7.5,
+  "default_strength": 0.95,
+  "allow_cpu_fallback": false
+}

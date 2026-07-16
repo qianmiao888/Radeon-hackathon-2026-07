@@ -38,6 +38,11 @@ class PipelineOptions:
         "vertical_9x16",
     )
     seed: int | None = 0
+    num_inference_steps: int | None = None
+    guidance_scale: float | None = None
+    strength: float | None = None
+    additional_description: str | None = None
+    artistic_style: str = "paper-cut"
 
 
 @dataclass(frozen=True)
@@ -91,6 +96,18 @@ class SafeRemixPipeline:
             combined,
             selected.mode,
             selected.seed,
+            num_inference_steps=selected.num_inference_steps,
+            guidance_scale=selected.guidance_scale,
+            strength=selected.strength,
+            additional_description=selected.additional_description,
+            artistic_style=selected.artistic_style,
+        )
+        inference_metadata = dict(getattr(self.backend, "last_metadata", {}))
+        amd_rocm_validated = bool(
+            self.backend.name == "rocm-image-edit"
+            and inference_metadata.get("amd_rocm_validated") is True
+            and inference_metadata.get("is_rocm") is True
+            and inference_metadata.get("device") != "cpu"
         )
         report = assess_quality(
             validated.image,
@@ -100,6 +117,8 @@ class SafeRemixPipeline:
             mode=selected.mode,
             faces_before=len(detected.boxes),
             detector=self.detector,
+            amd_rocm_validated=amd_rocm_validated,
+            inference_metadata=inference_metadata,
         )
         bundle = export_package(
             validated.image,

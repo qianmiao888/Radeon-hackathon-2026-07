@@ -5,6 +5,7 @@ from __future__ import annotations
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw
+from typing import Any
 
 from .base import BackendError
 
@@ -15,13 +16,33 @@ class CpuPlaceholderBackend:
     name = "cpu-placeholder"
     supported_modes = frozenset({"natural_remove", "artistic_replacement"})
 
+    def __init__(self) -> None:
+        self._last_metadata: dict[str, object] = {}
+
+    @property
+    def is_loaded(self) -> bool:
+        return True
+
+    @property
+    def last_metadata(self) -> dict[str, object]:
+        return dict(self._last_metadata)
+
     def edit(
         self,
         image: Image.Image,
         mask: Image.Image,
         mode: str,
         seed: int | None = None,
+        *,
+        num_inference_steps: int | None = None,
+        guidance_scale: float | None = None,
+        strength: float | None = None,
+        additional_description: str | None = None,
+        artistic_style: str = "paper-cut",
+        **kwargs: Any,
     ) -> Image.Image:
+        del num_inference_steps, guidance_scale, strength, additional_description
+        del artistic_style, kwargs
         if image.size != mask.size:
             raise BackendError("The edit mask must match the input image size.")
         if mode not in self.supported_modes:
@@ -30,6 +51,12 @@ class CpuPlaceholderBackend:
             )
 
         mask_values = np.asarray(mask.convert("L"))
+        self._last_metadata = {
+            "backend": self.name,
+            "device": "cpu",
+            "seed": seed,
+            "amd_rocm_validated": False,
+        }
         if not np.any(mask_values >= 16):
             return image.convert("RGB").copy()
         if mode == "natural_remove":

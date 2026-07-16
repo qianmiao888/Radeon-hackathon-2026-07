@@ -1,0 +1,18 @@
+{
+  "backend": "cpu",
+  "model_id": null,
+  "model_path": null,
+  "revision": null,
+  "variant": null,
+  "dtype": "float32",
+  "device": "cpu",
+  "local_files_only": true,
+  "enable_attention_slicing": false,
+  "enable_vae_slicing": false,
+  "enable_cpu_offload": false,
+  "safety_checker_enabled": true,
+  "default_steps": 20,
+  "default_guidance_scale": 7.5,
+  "default_strength": 0.95,
+  "allow_cpu_fallback": false
+}

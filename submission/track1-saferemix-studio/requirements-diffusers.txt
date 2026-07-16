@@ -1,0 +1,6 @@
+# Install only after selecting a compatible model and PyTorch runtime.
+# PyTorch is deliberately not listed here.
+accelerate>=1.2,<2
+diffusers>=0.32,<1
+safetensors>=0.4.5,<1
+transformers>=4.47,<6

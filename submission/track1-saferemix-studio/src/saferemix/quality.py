@@ -33,6 +33,7 @@ class QualityReport:
     warnings: tuple[str, ...]
     limitation: str
     amd_rocm_validated: bool = False
+    inference_metadata: dict[str, object] | None = None
 
     def to_dict(self) -> dict[str, object]:
         data = asdict(self)
@@ -66,6 +67,8 @@ def assess_quality(
     mode: str,
     faces_before: int,
     detector: FaceDetector | None = None,
+    amd_rocm_validated: bool = False,
+    inference_metadata: dict[str, object] | None = None,
 ) -> QualityReport:
     warnings: list[str] = []
     coverage = mask_coverage_ratio(mask)
@@ -86,6 +89,8 @@ def assess_quality(
             quality_gate_passed=False,
             warnings=tuple(warnings),
             limitation=LIMITATION,
+            amd_rocm_validated=False,
+            inference_metadata=inference_metadata,
         )
 
     output_rgb = output.convert("RGB")
@@ -149,4 +154,6 @@ def assess_quality(
         quality_gate_passed=passed,
         warnings=tuple(dict.fromkeys(warnings)),
         limitation=LIMITATION,
+        amd_rocm_validated=bool(amd_rocm_validated),
+        inference_metadata=inference_metadata,
     )

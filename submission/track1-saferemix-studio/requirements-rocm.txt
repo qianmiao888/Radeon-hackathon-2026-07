@@ -1,4 +1,6 @@
-# AMD Radeon / ROCm validation is pending.
-# Do not install this file during the CPU placeholder stage.
-# Record the actual cloud image, ROCm version, Python version, framework version,
-# and compatible open-source model before adding pinned runtime dependencies here.
+# AMD Radeon / ROCm validation is pending. This file intentionally installs no torch.
+# Keep the ROCm PyTorch build supplied by the selected cloud image unless the image's
+# official instructions require a compatible replacement. Never install a CUDA wheel.
+# After confirming torch.version.hip, install requirements-common.txt, the project,
+# and then requirements-diffusers.txt. Pin observed compatible versions only after
+# real Radeon Cloud validation.

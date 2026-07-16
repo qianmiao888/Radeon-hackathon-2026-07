@@ -18,10 +18,16 @@ from .masks import mask_preview
 from .postprocess import create_output_variants
 from .quality import QualityReport
 
-README_TEXT = """SafeRemix Studio development output package
+def _output_readme(report: QualityReport) -> str:
+    validation = (
+        "This individual run recorded successful ROCm inference metadata."
+        if report.amd_rocm_validated
+        else "AMD Radeon / ROCm validation remains pending for this output."
+    )
+    return f"""SafeRemix Studio development output package
 
-This package was created with the deterministic CPU placeholder backend.
-AMD Radeon / ROCm execution has not yet been validated.
+Backend: {report.backend}
+{validation}
 These outputs are for project development and review.
 Face detection may miss faces, user review is required, and absolute anonymity is not guaranteed.
 """
@@ -102,7 +108,7 @@ def export_package(
         json.dumps(report.to_dict(), indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
-    (workspace / "README.txt").write_text(README_TEXT, encoding="utf-8")
+    (workspace / "README.txt").write_text(_output_readme(report), encoding="utf-8")
 
     timestamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
     zip_path = workspace / f"saferemix_output_{timestamp}.zip"

@@ -6,6 +6,9 @@ import os
 from dataclasses import dataclass
 
 DEVELOPMENT_STATUS = "CPU Placeholder Mode — AMD Radeon / ROCm validation pending"
+CLOUD_READY_STATUS = (
+    "Cloud-Ready Backend Integration Prepared — Actual ROCm inference pending"
+)
 SUPPORTED_FORMATS = frozenset({"JPEG", "PNG", "WEBP"})
 SUPPORTED_SUFFIXES = frozenset({".jpg", ".jpeg", ".png", ".webp"})
 MIN_IMAGE_SIDE = 64
