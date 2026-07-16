@@ -4,6 +4,8 @@
 
 > **CPU Placeholder Mode — AMD Radeon / ROCm validation pending**
 
+> **Cloud-Ready Backend Integration Prepared — Actual ROCm inference pending**
+
 SafeRemix Studio is a local-first Track 1 workflow for people who want to publish real-life photographs while reducing the risk of exposing bystanders or sensitive visual information. It guides the user through:
 
 `Upload → Detect → Confirm Mask → Edit → Verify → Reframe → Export`
@@ -16,7 +18,7 @@ SafeRemix Studio is a local-first Track 1 workflow for people who want to publis
 
 ## Current Development Status
 
-The application currently runs a complete deterministic CPU workflow. OpenCV Haar Cascade proposes face regions, the user confirms or supplements the mask, and a CPU placeholder backend creates a natural or artistic edit. The application then performs risk-oriented checks and exports usable aspect ratios.
+The application currently runs a complete deterministic CPU workflow. It also includes a lazy, configuration-driven Diffusers adapter and a HIP-enforced ROCm adapter prepared for Radeon Cloud. Neither adapter downloads or loads a model when the application starts. Gradio public sharing and analytics are disabled.
 
 The CPU editor validates the workflow and is not the final generative model. The future key inference stage is local masked image editing with an open-source model on AMD Radeon through ROCm.
 
@@ -44,7 +46,8 @@ Gradio UI
   → Mask Composition
   → ImageEditBackend
       → CpuPlaceholderBackend (current)
-      → RocmBackendStub (honest failure until implemented)
+      → DiffusersInpaintBackend (optional, lazy, device-neutral)
+      → RocmImageEditBackend (HIP required; real inference still pending)
   → Quality and Risk Gate
   → Multi-format Export
 ```
@@ -94,7 +97,9 @@ Direct invocation and optional host/port settings are also supported:
 .\.venv\Scripts\python.exe app.py --host 127.0.0.1 --port 7860
 ```
 
-Environment variables are `SAFEREMIX_HOST`, `SAFEREMIX_PORT`, and `SAFEREMIX_BACKEND`. The backend defaults to `cpu`. Setting it to `rocm` currently produces an actionable error rather than simulated inference. The application never enables a public Gradio share link.
+Environment variables include `SAFEREMIX_HOST`, `SAFEREMIX_PORT`, `SAFEREMIX_BACKEND`, `SAFEREMIX_MODEL_ID`, `SAFEREMIX_MODEL_PATH`, `SAFEREMIX_MODEL_DTYPE`, and `SAFEREMIX_DEVICE`. The backend defaults to `cpu`. The application never enables a public Gradio share link.
+
+Use the reviewed example configurations under `configs/`. Environment variables override JSON. Configuration must not contain a token. `local_files_only` defaults to true, and non-CPU backends require an explicit model ID or local path.
 
 ## Test
 
@@ -144,21 +149,26 @@ White mask pixels identify regions to edit; black pixels are preserved. Uploaded
 ```text
 app.py                    Gradio entry point
 src/saferemix/            UI-independent application modules
-src/saferemix/backends/   CPU implementation and ROCm stub
+src/saferemix/backends/   CPU, generic Diffusers, and HIP-enforced ROCm adapters
+configs/                  Secret-free backend configuration examples
 tests/                    synthetic, non-GUI pytest coverage
-scripts/                  setup, run, test, sample, and smoke scripts
-docs/                     architecture, scoring, migration, and limitations
+scripts/                  local checks plus cloud package, install, and evidence gates
+docs/                     architecture, scoring, migration, runbook, and limitations
 assets/                   tracked placeholders only
 runtime/                  ignored generated development artifacts
 ```
 
 ## Backend Abstraction
 
-`ImageEditBackend.edit(image, mask, mode, seed)` is the stable boundary. Business code does not call `.cuda()`, assume a device number, or name a specific GPU. `CpuPlaceholderBackend` supports the complete workflow now. `RocmBackendStub` imports no model and fails clearly if selected.
+`ImageEditBackend.edit(...)` is the stable boundary. Business code does not call `.cuda()`, assume a device number, or name a specific GPU. `CpuPlaceholderBackend` supports the complete workflow now. `DiffusersInpaintBackend` imports heavy dependencies and loads the explicitly configured model only on first inference. `RocmImageEditBackend` reuses that path but rejects non-HIP PyTorch.
+
+The generic Diffusers backend never counts as ROCm automatically. Explicit CPU fallback is available only with `SAFEREMIX_ALLOW_CPU_FALLBACK=1`, and metadata labels the result as CPU. The ROCm adapter sets `amd_rocm_validated=true` only after a successful image edit on a runtime identified through `torch.version.hip`.
 
 ## Future AMD Radeon / ROCm Integration
 
-After official access is available, follow [docs/ROCM_MIGRATION_PLAN.md](docs/ROCM_MIGRATION_PLAN.md). The first tasks are to record the real environment, verify device visibility, run minimal local generation, and test masked editing before choosing or pinning a model stack. Only measured results will be documented.
+Create a reviewed upload ZIP with `python scripts/package_for_cloud.py` or `.\scripts\sync_to_cloud.ps1 -PackageOnly`. See [the upload guide](docs/CLOUD_UPLOAD_GUIDE.md), [model matrix](docs/MODEL_SELECTION_MATRIX.md), and [day-one runbook](docs/ROCM_DAY_ONE_RUNBOOK.md). The package excludes model weights, runtime results, user images, caches, credentials, and unexpected large files, and includes a SHA-256 manifest.
+
+Only observed cloud results will be documented. Local CPU or CUDA success is not AMD Radeon evidence. Model weights remain outside the repository. Running cloud instances consume allocation; destroy the instance after retrieving reviewed evidence.
 
 ## Known Limitations
 
@@ -169,7 +179,7 @@ After official access is available, follow [docs/ROCM_MIGRATION_PLAN.md](docs/RO
 - Artistic Replacement is a deterministic visual placeholder.
 - Generated outputs can contain artifacts.
 - Large images are resized to a bounded working resolution.
-- Linux and AMD Radeon / ROCm execution remain unvalidated.
+- Linux cloud scripts and AMD Radeon / ROCm model execution remain unvalidated.
 
 ## Privacy Disclaimer
 
@@ -179,7 +189,7 @@ Uploaded source images are decoded in memory and are not permanently stored by d
 
 ## No Closed Online API
 
-The core workflow uses local open-source libraries and does not call a closed online API. No database, cloud storage, model training, or model-weight download is part of the CPU stage.
+The core workflow uses local open-source libraries and does not call a closed online API. No database, cloud storage, model training, or automatic model-weight download is part of the application. Any future model acquisition is an explicit operator action after license and compatibility review.
 
 ## License
 

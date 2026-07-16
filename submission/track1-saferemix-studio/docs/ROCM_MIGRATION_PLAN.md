@@ -4,7 +4,7 @@
 
 **CPU Placeholder Mode — AMD Radeon / ROCm validation pending.**
 
-`RocmBackendStub` intentionally performs no inference. Do not add version or performance claims until they are observed in the official environment.
+The cloud-ready backend and evidence structure is implemented locally, but actual ROCm inference is pending. Do not add version or performance claims until observed in the official environment. Use [ROCM_DAY_ONE_RUNBOOK.md](ROCM_DAY_ONE_RUNBOOK.md) as the authoritative gate sequence and [CLOUD_UPLOAD_GUIDE.md](CLOUD_UPLOAD_GUIDE.md) for transfer steps.
 
 ## First Day After Radeon Cloud Access
 
@@ -12,7 +12,7 @@
 2. Verify device visibility.
 3. Run minimal local generation.
 4. Test masked image editing.
-5. Implement `RocmImageEditBackend`.
+5. Validate the prepared `RocmImageEditBackend` with that model.
 6. Run three consecutive inference tests.
 7. Record latency and VRAM.
 8. Connect the backend to the Web UI.

@@ -13,8 +13,10 @@ flowchart LR
     D --> M["Automatic and manual mask composition"]
     M --> B["ImageEditBackend interface"]
     B --> CPU["CPU Placeholder"]
-    B --> ROCM["Future ROCm Backend"]
+    B --> DIFF["Lazy Diffusers Inpainting"]
+    B --> ROCM["HIP-Enforced ROCm Image Edit"]
     CPU --> Q["Quality and privacy-risk gate"]
+    DIFF --> Q
     ROCM --> Q
     Q --> R["Non-distorted reframing"]
     R --> E["Comparison, report, and ZIP export"]
@@ -27,7 +29,13 @@ flowchart LR
 - `masks.py` creates automatic masks, decodes manual masks, binarizes, merges, expands, feathers, and calculates coverage.
 - `backends/base.py` defines the stable image-edit contract without device assumptions.
 - `backends/cpu_placeholder.py` supplies deterministic OpenCV inpainting and artistic replacement.
-- `backends/rocm_stub.py` prevents an unvalidated GPU path from appearing successful.
+- `device.py` distinguishes CPU, NVIDIA CUDA, and ROCm-through-HIP without tensor work.
+- `model_config.py` validates JSON plus environment overrides and emits a redacted summary.
+- `backends/diffusers_inpaint.py` lazily imports dependencies, loads an explicit model on first inference, normalizes Pillow inputs, and records run metadata.
+- `backends/rocm_image_edit.py` requires `torch.version.hip`, a visible accelerator, and successful image inference before setting the AMD validation flag.
+- `backends/rocm_stub.py` remains as a legacy honest-failure class but is not registered as the ROCm implementation.
+- `prompts.py` supplies bounded offline templates; it makes no privacy guarantee.
+- `evidence.py` rejects formal records that lack actual HIP-backed inference metadata.
 - `quality.py` checks image validity, variance, masked changes, unmasked changes, and post-edit face detections. Its result is not legal certification.
 - `postprocess.py` creates target ratios with a blurred cover background and an undistorted contained foreground.
 - `export.py` creates the comparison, report, output files, ZIP, and cleanup handle.
@@ -42,4 +50,4 @@ Logs contain dimensions, status, and exceptions, not raw image bytes, secrets, o
 
 ## Backend Replacement
 
-The future `RocmImageEditBackend` must implement the same `edit(image, mask, mode, seed)` contract. Device discovery and framework initialization belong inside that backend or a dedicated runtime adapter, never in the UI, mask, or pipeline modules. CPU mode remains available for workflow diagnosis.
+All backends implement the same edit contract. Device discovery and framework initialization stay in dedicated runtime/backend modules, never in UI, mask, or general workflow logic. Heavy imports and model loading are lazy. CPU mode remains available for workflow diagnosis, while any explicit CPU fallback is labelled as CPU and cannot become AMD evidence.
